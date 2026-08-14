@@ -22,6 +22,26 @@ $sqlBajoStock = "SELECT COUNT(*) AS total FROM productos WHERE stock <= 5";
 $resultadoBajoStock = $conexion->query($sqlBajoStock);
 $bajoStock = $resultadoBajoStock->fetch_assoc()["total"];
 
+// Total de ventas
+$sqlVentas = "SELECT COUNT(*) AS total FROM ventas";
+$resultadoVentas = $conexion->query($sqlVentas);
+$totalVentas = $resultadoVentas->fetch_assoc()["total"];
+
+// Últimas ventas
+$sqlUltimasVentas = "SELECT 
+                        ventas.id,
+                        productos.nombre,
+                        ventas.cantidad,
+                        ventas.precio_unitario,
+                        ventas.fecha_venta
+                     FROM ventas
+                     INNER JOIN productos
+                     ON ventas.id_producto = productos.id
+                     ORDER BY ventas.id DESC
+                     LIMIT 5";
+
+$resultadoUltimasVentas = $conexion->query($sqlUltimasVentas);
+
 // Productos recientes
 $sqlRecientes = "SELECT * FROM productos ORDER BY fecha_registro DESC LIMIT 5";
 $resultadoRecientes = $conexion->query($sqlRecientes);
@@ -249,19 +269,27 @@ $resultadoRecientes = $conexion->query($sqlRecientes);
 
     <ul class="menu">
 
-        <li>
-            <a href="index.php">📊 Dashboard</a>
-        </li>
+    <li>
+        <a href="index.php">📊 Dashboard</a>
+    </li>
 
-        <li>
-            <a href="productos/listar.php">📦 Productos</a>
-        </li>
+    <li>
+        <a href="productos/listar.php">📦 Productos</a>
+    </li>
 
-        <li>
-            <a href="productos/agregar.php">➕ Agregar producto</a>
-        </li>
+    <li>
+        <a href="productos/agregar.php">➕ Agregar producto</a>
+    </li>
 
-    </ul>
+    <li>
+        <a href="ventas/listar.php">💰 Ventas</a>
+    </li>
+
+    <li>
+        <a href="ventas/agregar.php">➕ Registrar venta</a>
+    </li>
+
+</ul>
 
 </aside>
 
@@ -334,6 +362,18 @@ $resultadoRecientes = $conexion->query($sqlRecientes);
 
         </div>
 
+        <div class="tarjeta">
+
+            <div class="icono">💰</div>
+
+            <h3>Total de ventas</h3>
+
+            <div class="numero">
+                <?php echo $totalVentas; ?>
+            </div>
+
+        </div>
+
     </div>
 
 
@@ -382,6 +422,53 @@ $resultadoRecientes = $conexion->query($sqlRecientes);
 
         <a href="productos/listar.php" class="boton">
             Ver todos los productos →
+        </a>
+
+    </div>
+
+    <div class="seccion">
+
+        <h2>💰 Últimas ventas</h2>
+
+        <table>
+
+            <tr>
+
+                <th>Producto</th>
+                <th>Cantidad</th>
+                <th>Precio unitario</th>
+                <th>Fecha</th>
+
+            </tr>
+
+            <?php while ($venta = $resultadoUltimasVentas->fetch_assoc()) { ?>
+
+                <tr>
+
+                    <td>
+                        <?php echo $venta["nombre"]; ?>
+                    </td>
+
+                    <td>
+                        <?php echo $venta["cantidad"]; ?>
+                    </td>
+
+                    <td>
+                        S/ <?php echo number_format($venta["precio_unitario"], 2); ?>
+                    </td>
+
+                    <td>
+                        <?php echo $venta["fecha_venta"]; ?>
+                    </td>
+
+                </tr>
+
+            <?php } ?>
+
+        </table>
+
+        <a href="ventas/listar.php" class="boton">
+            Ver todas las ventas →
         </a>
 
     </div>
